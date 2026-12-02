@@ -34,13 +34,23 @@ export function normalize(e) {
   const server = e.server_url || '';
   const script = e.server_script_path || '/w';
   const rev = e.revision || {};
+  const ns = e.namespace ?? e.ns ?? 0;
   return {
-    kind: 'rc', type: e.type, wiki: e.wiki, server, title: e.title || '', ns: e.namespace ?? e.ns ?? 0,
-    bot: !!e.bot, comment: e.comment || '', userKind: e.userKind || userKind(e.user),
+    kind: 'rc', type: e.type, wiki: e.wiki, server, title: displayTitle(e.title, ns), ns,
+    bot: !!e.bot, comment: e.comment != null ? e.comment : (e.rv ? 'revert' : ''), userKind: e.userKind || userKind(e.user),
     revNew: rev.new, revOld: rev.old,
     delta: e.length ? (e.length.new || 0) - (e.length.old || 0) : 0,
-    url: diffUrl(server, script, e.type, rev, e.title),
+    url: diffUrl(server, script, e.type, rev, null),
   };
+}
+
+// User (2) and User talk (3) page titles contain a username, IP address or temporary-account name,
+// so they are never shown. The link still points to the revision, which carries no name in its URL.
+export const USER_NAMESPACES = new Set([2, 3]);
+export function displayTitle(title, ns) {
+  if (ns === 2) return 'User page (name hidden)';
+  if (ns === 3) return 'User talk page (name hidden)';
+  return title || '';
 }
 
 export function diffUrl(server, script, type, rev, title) {
@@ -126,7 +136,7 @@ export class Classifier {
     else cue = 'edit';
     this.stats[cue]++;
     this.onCue({ cue, ev });
-    if (arr.length >= this.busyCount && ev.type !== 'new') {
+    if (arr.length >= this.busyCount && ev.type !== 'new' && !USER_NAMESPACES.has(ev.ns)) {
       const lb = this.lastBrawl.get(pk) || -Infinity;
       if (now - lb > this.brawlCooldownMs) {
         this.lastBrawl.set(pk, now); this.stats.brawl++;

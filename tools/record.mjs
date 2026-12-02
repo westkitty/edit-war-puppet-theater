@@ -2,6 +2,7 @@
 // streams into an NDJSON fixture for offline replay. Read-only; one connection.
 // Usage: node tools/record.mjs <seconds> <outfile>
 import fs from 'node:fs';
+import { isRevertComment, displayTitle } from '../site/js/classify.js';
 const secs = Number(process.argv[2] || 120);
 const out = process.argv[3] || 'site/fixtures/recording.ndjson';
 const URL_ = 'https://stream.wikimedia.org/v2/stream/mediawiki.recentchange,mediawiki.revision-tags-change';
@@ -11,16 +12,18 @@ function userKind(u) { if (!u) return 'none'; if (IP.test(u)) return 'ip'; if (u
 function sanitize(e) {
   if (e.meta?.domain === 'canary') return null;
   if (e.meta?.stream === 'mediawiki.revision-tags-change') {
-    return { s: 'tags', wiki: e.database, rev: e.rev_id, title: e.page_title, tags: e.tags, prior: e.prior_state?.tags || [] };
+    return { s: 'tags', wiki: e.database, rev: e.rev_id, tags: e.tags, prior: e.prior_state?.tags || [] };
   }
   if (e.meta?.stream !== 'mediawiki.recentchange') return null;
-  const o = { s: 'rc', type: e.type, wiki: e.wiki, server_url: e.server_url, title: e.title, ns: e.namespace, bot: !!e.bot,
-    comment: (e.comment || '').slice(0, 300), userKind: userKind(e.user), ts: e.timestamp };
+  // Edit summaries can contain names/IPs ("Reverted edits by …"), so only a revert-like boolean is kept;
+  // User/User talk titles are masked.
+  const o = { s: 'rc', type: e.type, wiki: e.wiki, server_url: e.server_url, title: displayTitle(e.title, e.namespace), ns: e.namespace, bot: !!e.bot,
+    rv: isRevertComment(e.comment), userKind: userKind(e.user), ts: e.timestamp };
   // Registered usernames are public on-wiki, but the recording drops all names (safe default).
   if (e.revision) o.revision = e.revision;
   if (e.length) o.length = e.length;
   if (e.minor) o.minor = true;
-  if (e.type === 'log') { o.log_type = e.log_type; o.log_action = e.log_action; }
+  if (e.type !== 'edit' && e.type !== 'new') return null;
   return o;
 }
 const ws = fs.createWriteStream(out);

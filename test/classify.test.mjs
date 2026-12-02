@@ -35,5 +35,13 @@ test('recorded fixture yields every cue type', () => {
   console.log('fixture cues', k);
   for (const t of ['edit', 'bot', 'revert', 'new', 'brawl']) assert.ok(k[t] > 0, t);
   assert.ok(cues.every((x) => /^https:\/\//.test(x.ev.url)));
-  assert.ok(!lines.some((l) => 'user' in l || 'performer' in l), 'fixture has no usernames');
+  assert.ok(!lines.some((l) => 'user' in l || 'performer' in l || 'comment' in l), 'fixture has no usernames or edit summaries');
+  assert.ok(!lines.some((l) => (l.ns === 2 || l.ns === 3) && !/name hidden/.test(l.title)), 'user-page titles masked');
+});
+
+test('user and user-talk page titles are masked (they contain names or IPs)', () => {
+  const a = normalize(rc({ namespace: 2, title: 'Benutzer:Alice/Sandbox' }));
+  const b = normalize(rc({ namespace: 3, title: 'User talk:203.0.113.7' }));
+  assert.equal(a.title, 'User page (name hidden)'); assert.equal(b.title, 'User talk page (name hidden)');
+  assert.ok(!a.url.includes('Alice') && !b.url.includes('203.0'));
 });

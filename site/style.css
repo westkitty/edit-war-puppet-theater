@@ -14,6 +14,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 10px; }
 .tip b { color: var(--gold); }
 .backstage { position: absolute; right: 9%; bottom: 3%; font: 11px ui-monospace, Menlo, monospace; color: #d9c7a0; background: rgba(0,0,0,.45); padding: 2px 6px; border-radius: 3px; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 10px 0; }
+.controls label[hidden] { display: none; }
 .controls label { display: flex; flex-direction: column; font-size: 12px; gap: 2px; color: #cdbb95; }
 select, button { font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid #6b4423; border-radius: 4px; padding: 6px 9px; min-height: 36px; }
 button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--gold); } button:disabled { opacity: .45; cursor: not-allowed; }

@@ -45,8 +45,10 @@ the [User-Agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_F
 
 - **No usernames are displayed, ever.** Normalization drops the `user` field before anything reaches the stage or ticker,
   so IP addresses and temporary-account (`~…`) names can't be shown.
-- The recorded fixture (`site/fixtures/recording.ndjson`, 3 minutes recorded 2026-12-02) keeps only titles, wiki, type, bot flag,
-  revision ids, byte lengths, edit summaries and tag lists. It has **no** user names or performer data (verified by a unit test).
+- **User and User talk page titles are masked** ("User page (name hidden)"), because those titles contain a username, IP or
+  temporary-account name. Their links still go to the revision. Edit summaries are never displayed.
+- The recorded fixture (`site/fixtures/recording.ndjson`, 3 minutes recorded 2026-12-02) keeps only titles (User/User talk masked), wiki, type, bot flag,
+  revision ids, byte lengths, a revert-like-summary boolean and tag lists. It has **no** user names, performer data or edit summaries (verified by a unit test).
 
 ## Throttling and sampling
 
@@ -72,12 +74,12 @@ node test/live.mjs         # short live-session check against the real stream
 npm run record             # re-record the sanitized fixture (180 s)
 ```
 
-Busy-stream perf check (recorded stream replayed at 10×, 20 s measurement after 4 s warm-up, headless Chromium):
+Busy-stream perf check, run 2026-12-02 (recorded stream replayed at 10×, 20 s measurement after 4 s warm-up, headless Chromium):
 
 | size | viewport | avg fps | p95 frame ms | p99 frame ms | frames >50 ms | long tasks | stream events/s | sampled out/s | max actors/cap | console errors |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| desktop | 1440x900@1x | 59.8 | 16.7 | 16.8 | 1 | 1 (max 102 ms) | 263.1 | 153.4 | 22/22 | 0 |
-| phone | 390x844@3x | 60 | 16.7 | 16.8 | 0 | 0 (max 0 ms) | 263 | 154.5 | 12/12 | 0 |
+| desktop | 1440x900@1x | 60 | 16.8 | 16.8 | 0 | 0 (max 0 ms) | 262.9 | 153.4 | 22/22 | 0 |
+| phone | 390x844@3x | 59.7 | 16.8 | 16.8 | 1 | 1 (max 93 ms) | 263.2 | 155.2 | 12/12 | 0 |
 
 Both runs also verified that the slow-motion replay runs, that clicking an actor opens its exact diff URL, and that every
 ticker link has the form `…/w/index.php?diff=NEW&oldid=OLD` (or `?oldid=NEW` for new pages).
@@ -85,3 +87,6 @@ ticker link has the form `…/w/index.php?diff=NEW&oldid=OLD` (or `?oldid=NEW` f
 ## License
 
 MIT for the code. See [LICENSE](LICENSE).
+
+Caveat: the headless runs see an occasional single 60–100 ms long task (0–1 per 20 s run, likely first-use font fallback for a new script, or GC).
+Numbers are from headless Chromium on a Linux box, not a real phone.

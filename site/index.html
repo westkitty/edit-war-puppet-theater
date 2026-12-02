@@ -61,8 +61,8 @@
       and from common revert edit summaries. Bots use the stream's bot flag. New pages use change type <code>new</code>.
       A busy page is one with 3 or more edits within 2 minutes. Category and log entries are skipped. When the stream is busy the stage
       admits only a few actors per second; the rest are counted <i>backstage</i> and make the audience restless.</p>
-    <p><b>Privacy.</b> No usernames are ever shown, and IP addresses and temporary-account names are never displayed or stored.
-      The recorded sample in <code>fixtures/</code> was stripped of all user names before saving.</p>
+    <p><b>Privacy.</b> No usernames are ever shown, and IP addresses and temporary-account names are never displayed or stored. User and User talk page titles (which contain names) are masked, and edit summaries are never shown.
+      The recorded sample in <code>fixtures/</code> was stripped of user names and edit summaries before saving.</p>
     <p><b>Etiquette.</b> Browsers can't set a custom User-Agent (or <code>Api-User-Agent</code>) on EventSource, and the stream's CORS rules don't allow that
       header, so your browser's normal User-Agent is sent, which Wikimedia's User-Agent policy accepts for browser JavaScript. The connection is closed while the
       tab is hidden or the show is paused, and reconnects back off.</p>
