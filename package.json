@@ -1,0 +1,15 @@
+{
+  "name": "edit-war-puppet-theater",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wikipedia's live public edit stream as an animated puppet show.",
+  "scripts": {
+    "serve": "python3 -m http.server 8765 --directory site",
+    "test": "node --test test/*.test.mjs",
+    "record": "node tools/record.mjs 180 site/fixtures/recording.ndjson",
+    "perf": "node test/perf.mjs"
+  },
+  "devDependencies": { "playwright": "1.65.1" },
+  "license": "MIT"
+}

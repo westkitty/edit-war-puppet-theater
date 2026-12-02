@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit War Puppet Theater: Wikipedia's live edits as a puppet show</title>
+<meta name="description" content="Wikipedia's real-time public edit stream, performed live by marionettes, clockwork bots, sword duels and brawls.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AD%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="bar">
+  <h1>🎭 Edit War Puppet Theater</h1>
+  <span id="status" class="status" role="status" aria-live="polite">starting…</span>
+</header>
+<main>
+  <div class="stage-wrap">
+    <canvas id="stage" aria-label="Animated puppet stage showing live Wikipedia edits. The ticker below lists the same edits as links."></canvas>
+    <div id="tip" class="tip" hidden></div>
+    <div id="backstage" class="backstage" title="Events sampled out to keep the show smooth">backstage: 0</div>
+  </div>
+  <section class="controls" aria-label="Show controls">
+    <label>Edition
+      <select id="wiki"></select>
+    </label>
+    <label>Speed
+      <select id="speed">
+        <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+      </select>
+    </label>
+    <label>Source
+      <select id="source"><option value="live" selected>Live stream</option><option value="replay">Recorded sample</option></select>
+    </label>
+    <label id="rateWrap" hidden>Replay rate
+      <select id="rate"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select>
+    </label>
+    <button id="pause" type="button" aria-pressed="false">⏸ Pause</button>
+    <button id="mute" type="button" aria-pressed="true">🔇 Sound off</button>
+    <button id="replay" type="button" disabled>⏪ Slow-mo last brawl</button>
+    <button id="calm" type="button" aria-pressed="false">🌙 Calm motion</button>
+  </section>
+  <section class="legend" aria-label="Cast">
+    <span><i class="sw edit"></i>Marionette = ordinary edit</span>
+    <span><i class="sw bot"></i>Clockwork figure = bot edit</span>
+    <span><i class="sw revert"></i>Sword duel = revert</span>
+    <span><i class="sw new"></i>Curtains opening = new page</span>
+    <span><i class="sw brawl"></i>Brawl + banner = busy page (3+ edits in 2 min)</span>
+  </section>
+  <section class="ticker-wrap" aria-label="Ticker of real edits">
+    <h2>Ticker <small>(each links to the actual edit)</small></h2>
+    <ol id="ticker" class="ticker"></ol>
+  </section>
+  <section class="stats" id="stats" aria-label="Counts"></section>
+  <details class="about">
+    <summary>About this show, data &amp; privacy</summary>
+    <p>Every figure on stage is a real, public change to a Wikimedia wiki, arriving through Wikimedia's
+      <a href="https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams_HTTP_Service" target="_blank" rel="noopener">EventStreams</a>
+      service (<code>mediawiki.recentchange</code> plus <code>mediawiki.revision-tags-change</code>, one read-only connection per tab).
+      Click a puppet, booth or banner, or use the ticker, to open the real diff.</p>
+    <p><b>How events are cast.</b> Reverts are detected from the MediaWiki revert tags <code>mw-undo</code>, <code>mw-rollback</code> and <code>mw-manual-revert</code>
+      and from common revert edit summaries. Bots use the stream's bot flag. New pages use change type <code>new</code>.
+      A busy page is one with 3 or more edits within 2 minutes. Category and log entries are skipped. When the stream is busy the stage
+      admits only a few actors per second; the rest are counted <i>backstage</i> and make the audience restless.</p>
+    <p><b>Privacy.</b> No usernames are ever shown, and IP addresses and temporary-account names are never displayed or stored.
+      The recorded sample in <code>fixtures/</code> was stripped of all user names before saving.</p>
+    <p><b>Etiquette.</b> Browsers can't set a custom User-Agent (or <code>Api-User-Agent</code>) on EventSource, and the stream's CORS rules don't allow that
+      header, so your browser's normal User-Agent is sent, which Wikimedia's User-Agent policy accepts for browser JavaScript. The connection is closed while the
+      tab is hidden or the show is paused, and reconnects back off.</p>
+    <p><b>Art &amp; sound.</b> All puppets, sets and sound effects are original, drawn and synthesized in code at runtime. Wikipedia content and titles are © their
+      contributors under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>. This project is not affiliated with the Wikimedia Foundation.
+      <a href="https://github.com/westkitty/edit-war-puppet-theater" target="_blank" rel="noopener">Source on GitHub</a>.</p>
+  </details>
+</main>
+<noscript><p class="noscript">The theater needs JavaScript to receive the live edit stream.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
